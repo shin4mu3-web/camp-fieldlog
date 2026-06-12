@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イノベ フィールド キャンプ｜学校の外で、未来を見つける。</title>
+<meta name="description" content="イノベ地域の企業・人・地域を取材し、高校生の視点で、動画・SNS・デザイン・提案にまとめるフィールド型クリエイティブプログラム。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Archivo:wght@600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   INNOVE FIELD CAMP — EXPEDITION LOG
+   field notebook / outdoor gear / topographic
+   layout: fixed sidebar + scrolling log
+   ================================================================ */
+:root{
+  --paper:#F5F1E6;
+  --paper-2:#EDE7D6;
+  --card:#FBF9F2;
+  --ink:#212A20;
+  --ink-60:rgba(33,42,32,.62);
+  --ink-35:rgba(33,42,32,.38);
+  --line:rgba(33,42,32,.18);
+  --line-d:rgba(33,42,32,.45);
+  --orange:#F4500C;
+  --orange-soft:#FFE3D6;
+  --olive:#5F6C4D;
+  --olive-soft:#E3E5D2;
+  --khaki:#CBC3A4;
+  --sky:#7FB6C2;
+  --fipo:#4793C9;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --rail:300px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+::selection{background:var(--orange);color:var(--paper)}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  background:var(--paper);color:var(--ink);
+  line-height:2;font-size:15px;font-weight:500;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+.mono{font-family:'Space Mono',monospace;letter-spacing:.06em}
+.arch{font-family:'Archivo',sans-serif}
+
+/* paper grain */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.55;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .028 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ================= LAYOUT SHELL ================= */
+.shell{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh}
+/* ---- left rail ---- */
+.rail{
+  position:sticky;top:0;height:100vh;
+  border-right:1.5px solid var(--line-d);
+  display:flex;flex-direction:column;
+  padding:34px 30px 28px;gap:0;
+  background:var(--paper);z-index:50;
+}
+.rail-logo img{width:150px;height:auto}
+.rail-coord{
+  margin-top:18px;font-size:9.5px;color:var(--ink-35);letter-spacing:.1em;line-height:1.8;
+}
+.rail-nav{margin-top:38px;flex:1;overflow-y:auto}
+.rail-nav ol{list-style:none;display:flex;flex-direction:column;gap:2px}
+.rail-nav a{
+  display:flex;align-items:baseline;gap:14px;text-decoration:none;color:var(--ink-60);
+  padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;
+  transition:background .25s,color .25s,padding-left .3s var(--ease);
+  position:relative;
+}
+.rail-nav a .no{font-family:'Space Mono',monospace;font-size:10px;color:var(--ink-35);transition:color .25s}
+.rail-nav a:hover{color:var(--ink);background:rgba(33,42,32,.05)}
+.rail-nav a.act{color:var(--ink);background:var(--orange-soft);padding-left:16px}
+.rail-nav a.act .no{color:var(--orange)}
+.rail-nav a.act::before{
+  content:"";position:absolute;left:6px;top:50%;transform:translateY(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--orange);
+}
+.rail-member{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--orange);color:#fff;text-decoration:none;
+  font-weight:900;font-size:13.5px;letter-spacing:.04em;
+  border-radius:12px;padding:15px;margin-top:18px;
+  box-shadow:0 4px 0 #B83A06;
+  transition:transform .2s var(--ease),box-shadow .2s;
+}
+.rail-member:hover{transform:translateY(2px);box-shadow:0 2px 0 #B83A06}
+.rail-member:active{transform:translateY(4px);box-shadow:0 0 0 #B83A06}
+.rail-host{
+  margin-top:22px;padding-top:18px;border-top:1px dashed var(--line-d);
+}
+.rail-host .hl{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.22em;color:var(--ink-35);display:block;margin-bottom:8px}
+.rail-host img{height:13px;width:auto;opacity:.8;transition:opacity .3s}
+.rail-host a:hover img{opacity:1}
+
+/* ---- mobile topbar ---- */
+.topbar{
+  display:none;position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(245,241,230,.94);backdrop-filter:blur(10px);
+  border-bottom:1.5px solid var(--line-d);
+  align-items:center;justify-content:space-between;
+  height:62px;padding:0 16px;
+}
+.topbar img.lg{height:40px;width:auto}
+.topbar .tb-m{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  background:var(--orange);color:#fff;font-weight:900;font-size:12px;
+  border-radius:999px;padding:9px 18px;
+}
+@media(max-width:1000px){
+  .shell{grid-template-columns:1fr}
+  .rail{display:none}
+  .topbar{display:flex}
+  .log{padding-top:62px}
+}
+
+/* ---- right log column ---- */
+.log{min-width:0}
+.sec{
+  padding:clamp(64px,9vh,110px) clamp(24px,5vw,72px);
+  border-bottom:1.5px solid var(--line-d);position:relative;
+}
+.sec-inner{max-width:880px}
+
+/* — log entry header — */
+.lh{display:flex;align-items:center;gap:16px;margin-bottom:26px;flex-wrap:wrap}
+.lh .file{
+  font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.18em;
+  border:1.5px solid var(--ink);border-radius:4px;padding:3px 10px;
+  background:var(--card);
+}
+.lh .date{font-family:'Space Mono',monospace;font-size:10px;color:var(--ink-35);letter-spacing:.12em}
+.lh .ln{flex:1;height:1px;background:var(--line);min-width:40px}
+.h2{
+  font-size:clamp(26px,4vw,40px);font-weight:900;line-height:1.5;letter-spacing:.03em;
+  margin-bottom:16px;
+}
+.h2 .or{color:var(--orange)}
+.h2 .ul{
+  text-decoration:underline;text-decoration-color:var(--orange);
+  text-decoration-thickness:3px;text-underline-offset:7px;
+}
+.p-lead{font-size:14px;color:var(--ink-60);max-width:600px;line-height:2.25}
+
+/* — reveal — */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .85s var(--ease),transform .85s var(--ease)}
+.rv.on{opacity:1;transform:none}
+.rv-d1{transition-delay:.07s}.rv-d2{transition-delay:.14s}.rv-d3{transition-delay:.21s}.rv-d4{transition-delay:.28s}
+
+/* — buttons — */
+.bt{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  font-weight:900;font-size:14px;letter-spacing:.04em;
+  border:1.5px solid var(--ink);border-radius:12px;padding:15px 32px;color:var(--ink);
+  transition:transform .2s var(--ease),box-shadow .2s,background .25s,color .25s;
+}
+.bt-or{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 4px 0 #B83A06}
+.bt-or:hover{transform:translateY(2px);box-shadow:0 2px 0 #B83A06}
+.bt-pl{background:var(--card);box-shadow:0 4px 0 var(--ink)}
+.bt-pl:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+
+/* ================= HERO ================= */
+.hero{
+  min-height:100svh;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(80px,10vh,120px) clamp(24px,5vw,72px) 0;
+  position:relative;overflow:hidden;border-bottom:1.5px solid var(--line-d);
+}
+/* topo contours */
+.topo{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.topo svg{width:100%;height:100%}
+.hero-inner{position:relative;z-index:2;max-width:880px}
+.hero-bulletin{
+  display:inline-flex;align-items:center;gap:12px;max-width:100%;
+  border:1.5px solid var(--ink);border-radius:6px;background:var(--card);
+  padding:8px 16px;margin-bottom:40px;text-decoration:none;color:var(--ink);
+  box-shadow:3px 3px 0 rgba(33,42,32,.2);
+  transition:transform .25s var(--ease),box-shadow .25s;
+  opacity:0;animation:fup .8s var(--ease) .05s forwards;
+}
+.hero-bulletin:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(33,42,32,.2)}
+.hero-bulletin .bl{
+  font-family:'Space Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.2em;
+  color:var(--orange);display:flex;align-items:center;gap:8px;flex-shrink:0;
+}
+.hero-bulletin .bl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);animation:blink 1.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hero-bulletin .tx{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-coord{
+  font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.16em;color:var(--ink-35);
+  margin-bottom:18px;opacity:0;animation:fup .8s var(--ease) .15s forwards;
+}
+.hero h1{
+  font-size:clamp(40px,6.6vw,84px);font-weight:900;line-height:1.32;letter-spacing:.02em;
+  margin-bottom:28px;
+}
+.hero h1 .row{display:block;overflow:hidden}
+.hero h1 .row span{display:inline-block;transform:translateY(112%);animation:rise 1s var(--ease) forwards}
+.hero h1 .row:nth-child(2) span{animation-delay:.13s}
+@keyframes rise{to{transform:none}}
+.hero h1 .or{color:var(--orange)}
+.hero-lead{
+  font-size:14.5px;color:var(--ink-60);line-height:2.3;margin-bottom:40px;max-width:520px;
+  opacity:0;animation:fup .9s var(--ease) .5s forwards;
+}
+.hero-act{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px;opacity:0;animation:fup .9s var(--ease) .65s forwards}
+/* gear spec table */
+.spec{
+  border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card);
+  max-width:640px;opacity:0;animation:fup .9s var(--ease) .8s forwards;
+}
+.spec-row{display:grid;grid-template-columns:120px 1fr;border-top:1px solid var(--line)}
+.spec-row:first-child{border-top:none}
+.spec-k{
+  font-family:'Space Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.2em;
+  color:var(--orange);padding:11px 18px;border-right:1px solid var(--line);
+  display:flex;align-items:center;background:rgba(244,80,12,.05);
+}
+.spec-v{font-size:13px;font-weight:700;padding:11px 18px}
+@keyframes fup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* stamp */
+.stamp{
+  position:absolute;top:clamp(80px,12vh,140px);right:clamp(16px,5vw,70px);
+  width:clamp(96px,12vw,150px);aspect-ratio:1;z-index:1;
+  animation:spinslow 40s linear infinite;opacity:.9;
+}
+@keyframes spinslow{to{transform:rotate(360deg)}}
+.stamp text{font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.32em;fill:var(--orange)}
+@media(max-width:680px){.stamp{display:none}}
+/* hero ticker */
+.h-ticker{
+  position:relative;z-index:2;margin:60px calc(clamp(24px,5vw,72px) * -1) 0;
+  border-top:1.5px solid var(--line-d);
+  padding:13px 0;overflow:hidden;background:var(--olive-soft);
+}
+.h-ticker .trk{display:flex;width:max-content;animation:mq 26s linear infinite}
+.h-ticker span{
+  font-family:'Space Mono',monospace;font-weight:700;font-size:12px;letter-spacing:.22em;
+  white-space:nowrap;padding-right:52px;color:var(--olive);
+}
+.h-ticker span i{font-style:normal;color:var(--orange)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ================= STATEMENT ================= */
+.statement{background:var(--paper-2)}
+.statement .big{
+  font-size:clamp(24px,3.8vw,40px);font-weight:900;line-height:1.95;letter-spacing:.06em;
+}
+.statement .big .or{color:var(--orange)}
+.statement .note{
+  margin-top:30px;font-size:14px;color:var(--ink-60);line-height:2.35;max-width:620px;
+}
+.st-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.st-tags span{
+  font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.14em;
+  border:1.5px solid var(--ink);border-radius:999px;background:var(--card);
+  padding:8px 20px;
+}
+.st-tags span b{color:var(--orange)}
+
+/* ================= ABOUT INNOVE ================= */
+.innove-grid{display:grid;grid-template-columns:1fr;gap:0;max-width:880px}
+.innove-spec{
+  border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--card);
+  margin-top:34px;
+}
+.isp-row{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+.isp-row:first-child{border-top:none}
+.isp-k{
+  padding:18px 22px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+  background:rgba(71,147,201,.06);
+}
+.isp-k .mono-l{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--fipo)}
+.isp-k .v{font-family:'Archivo',sans-serif;font-weight:900;font-size:24px;line-height:1.1;color:var(--fipo)}
+.isp-k .v small{font-family:'Zen Kaku Gothic New',sans-serif;font-size:12px;font-weight:900;color:var(--ink)}
+.isp-d{padding:18px 22px;font-size:12.5px;color:var(--ink-60);line-height:2;display:flex;flex-direction:column;justify-content:center}
+.isp-dots{display:flex;gap:6px;margin-top:8px}
+.isp-dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(33,42,32,.4)}
+.innove-foot{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:26px}
+.innove-host{
+  display:inline-flex;align-items:center;gap:14px;
+  border:1.5px dashed var(--line-d);border-radius:10px;padding:13px 20px;background:var(--card);
+}
+.innove-host .hl{font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:.22em;color:var(--ink-35)}
+.innove-host img{height:14px;width:auto}
+
+/* ================= PROGRAMS (routes) ================= */
+.route-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,3vw,30px);margin-top:44px}
+.route{
+  border:1.5px solid var(--ink);border-radius:16px;background:var(--card);
+  overflow:hidden;transition:transform .3s var(--ease),box-shadow .3s;
+  box-shadow:5px 5px 0 rgba(33,42,32,.16);
+}
+.route:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(33,42,32,.16)}
+.route-head{
+  padding:20px 26px;border-bottom:1.5px solid var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.r-a .route-head{background:var(--orange)}
+.r-b .route-head{background:var(--olive)}
+.route-head .rt{
+  font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.26em;color:#fff;
+}
+.route-head .dif{display:flex;gap:5px}
+.route-head .dif i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.4)}
+.route-head .dif i.on{background:#fff}
+.route-body{padding:28px 26px 30px}
+.route-body h3{font-size:19px;font-weight:900;letter-spacing:.03em;margin-bottom:6px}
+.route-body .cp{font-size:13.5px;font-weight:800;margin-bottom:16px}
+.r-a .cp{color:var(--orange)}
+.r-b .cp{color:var(--olive)}
+.route-body p.d{font-size:12.5px;color:var(--ink-60);line-height:2.1;margin-bottom:20px}
+.route-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.route-list li{
+  font-size:12px;font-weight:700;display:flex;align-items:center;gap:9px;
+}
+.route-list li::before{
+  content:"";width:7px;height:7px;flex-shrink:0;
+  border:1.5px solid var(--ink);transform:rotate(45deg);
+}
+.r-a .route-list li::before{background:var(--orange-soft)}
+.r-b .route-list li::before{background:var(--olive-soft)}
+@media(max-width:760px){.route-grid{grid-template-columns:1fr}}
+
+/* ================= FLOW (trail) ================= */
+.trail{position:relative;margin-top:50px;padding-left:46px}
+.trail::before{
+  content:"";position:absolute;left:13px;top:6px;bottom:6px;width:0;
+  border-left:2.5px dashed var(--line-d);
+}
+.wp{position:relative;padding-bottom:42px}
+.wp:last-child{padding-bottom:0}
+.wp-mark{
+  position:absolute;left:-46px;top:2px;width:28px;height:28px;
+  background:var(--card);border:2px solid var(--ink);transform:rotate(45deg);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .3s,transform .4s var(--ease);
+}
+.wp:hover .wp-mark{background:var(--orange);transform:rotate(225deg)}
+.wp-mark::after{content:"";width:7px;height:7px;background:var(--ink);border-radius:50%;transition:background .3s}
+.wp:hover .wp-mark::after{background:#fff}
+.wp-no{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.22em;color:var(--orange)}
+.wp h3{font-size:clamp(17px,2.2vw,21px);font-weight:900;letter-spacing:.04em;margin:2px 0 6px}
+.wp p{font-size:13px;color:var(--ink-60);max-width:560px;line-height:2.1}
+.wp .dist{
+  font-family:'Space Mono',monospace;font-size:9.5px;color:var(--ink-35);letter-spacing:.14em;margin-top:8px;display:block;
+}
+
+/* ================= ARCHIVE (log entries) ================= */
+.log-list{margin-top:44px;border-top:1.5px solid var(--ink)}
+.log-entry{
+  display:grid;grid-template-columns:110px 1fr auto;gap:clamp(14px,3vw,34px);
+  align-items:center;padding:24px 8px;border-bottom:1.5px solid var(--line-d);
+  text-decoration:none;color:var(--ink);
+  transition:background .3s,padding-left .3s var(--ease);
+}
+.log-entry:hover{background:var(--card);padding-left:20px}
+.log-id{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.16em;color:var(--orange)}
+.log-tt h3{font-size:16px;font-weight:900;letter-spacing:.03em}
+.log-tt .tg{font-size:11px;color:var(--ink-35);font-weight:700;margin-top:2px}
+.log-st{
+  font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.18em;
+  border:1.5px solid var(--line-d);border-radius:999px;padding:5px 14px;color:var(--ink-60);
+  white-space:nowrap;
+}
+@media(max-width:620px){
+  .log-entry{grid-template-columns:1fr;gap:6px}
+  .log-st{justify-self:start}
+}
+
+/* ================= FIELD (map) ================= */
+.field-wrap{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(26px,4.5vw,56px);align-items:center}
+.fmap{
+  position:relative;border:1.5px solid var(--ink);border-radius:16px;overflow:hidden;
+  aspect-ratio:1/1.04;background:var(--card);
+  box-shadow:6px 6px 0 rgba(33,42,32,.16);
+}
+.fmap svg{position:absolute;inset:0;width:100%;height:100%}
+.fpin{
+  position:absolute;display:inline-flex;align-items:center;gap:7px;
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;
+  font-size:11px;font-weight:800;padding:6px 12px;white-space:nowrap;
+  box-shadow:2.5px 2.5px 0 rgba(33,42,32,.25);
+  transition:transform .25s var(--ease),background .25s;cursor:default;
+}
+.fpin:hover{transform:translate(1px,1px) ;background:var(--orange-soft)}
+.fpin .d{width:8px;height:8px;border-radius:50%;background:var(--orange);border:1.5px solid var(--ink)}
+.field-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.field-tags span{
+  font-size:12px;font-weight:800;border:1.5px solid var(--ink);border-radius:999px;
+  background:var(--card);padding:7px 16px;transition:background .25s;
+}
+.field-tags span:hover{background:var(--olive-soft)}
+@media(max-width:840px){.field-wrap{grid-template-columns:1fr}}
+
+/* ================= OUTPUT (packing list) ================= */
+.pack{border:1.5px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:44px;background:var(--card)}
+.pack-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;background:var(--ink);color:var(--paper);
+}
+.pack-head .t{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.26em}
+.pack-head .n{font-family:'Space Mono',monospace;font-size:10px;color:var(--khaki)}
+.pack-grid{display:grid;grid-template-columns:1fr 1fr 1fr}
+.pk{
+  display:flex;align-items:center;gap:14px;padding:20px 24px;
+  border-top:1px solid var(--line);border-left:1px solid var(--line);
+  transition:background .25s;
+}
+.pk:nth-child(3n+1){border-left:none}
+.pk:hover{background:var(--orange-soft)}
+.pk .cb{
+  width:20px;height:20px;border:2px solid var(--ink);border-radius:5px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;color:var(--orange);
+}
+.pk b{font-size:13px;font-weight:900;display:block;line-height:1.5}
+.pk i{font-style:normal;font-family:'Space Mono',monospace;font-size:8.5px;letter-spacing:.16em;color:var(--ink-35)}
+@media(max-width:760px){.pack-grid{grid-template-columns:1fr}}
+@media(min-width:761px) and (max-width:980px){.pack-grid{grid-template-columns:1fr 1fr}.pk:nth-child(3n+1){border-left:1px solid var(--line)}.pk:nth-child(2n+1){border-left:none}}
+
+/* ================= MENTOR (guides) ================= */
+.guide-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:44px}
+.gd{
+  border:1.5px solid var(--ink);border-radius:14px;background:var(--card);
+  padding:26px 26px 24px;position:relative;
+  box-shadow:4px 4px 0 rgba(33,42,32,.14);
+  transition:transform .25s var(--ease),box-shadow .25s;
+}
+.gd:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 rgba(33,42,32,.14)}
+.gd .gid{
+  position:absolute;top:-12px;right:18px;
+  font-family:'Space Mono',monospace;font-size:9.5px;font-weight:700;letter-spacing:.18em;
+  background:var(--ink);color:var(--paper);border-radius:4px;padding:3px 12px;
+}
+.gd .role{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.24em;color:var(--orange);display:block;margin-bottom:8px}
+.gd h3{font-size:17px;font-weight:900;letter-spacing:.03em;margin-bottom:8px}
+.gd p{font-size:12.5px;color:var(--ink-60);line-height:2.05}
+@media(max-width:640px){.guide-grid{grid-template-columns:1fr}}
+
+/* ================= MEMBERS (base camp) ================= */
+.basecamp{
+  background:var(--ink);color:var(--paper);
+  border-radius:20px;padding:clamp(30px,4.5vw,52px);
+  position:relative;overflow:hidden;
+}
+.basecamp::before{
+  content:"⛺";position:absolute;right:-14px;bottom:-26px;font-size:150px;opacity:.1;
+}
+.bc-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(24px,4vw,52px);align-items:center;position:relative;z-index:1}
+.bc-k{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.3em;color:var(--orange)}
+.basecamp h2{font-size:clamp(23px,3.2vw,32px);font-weight:900;letter-spacing:.05em;margin:12px 0 16px}
+.basecamp .d{font-size:13px;color:rgba(245,241,230,.7);line-height:2.25}
+.bc-links{display:flex;flex-direction:column;gap:12px}
+.bc-link{
+  display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);
+  background:var(--paper);border-radius:12px;padding:16px 20px;
+  border:1.5px solid var(--paper);
+  transition:transform .25s var(--ease),background .25s;
+}
+.bc-link:hover{transform:translateX(8px);background:#fff}
+.bc-ic{
+  width:42px;height:42px;border:1.5px solid var(--ink);border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;background:var(--orange-soft);
+}
+.bc-ic svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bc-link:nth-child(2) .bc-ic{background:var(--olive-soft)}
+.bc-link:nth-child(3) .bc-ic{background:#EFE9D2}
+.bc-link b{display:block;font-size:14px;font-weight:900;line-height:1.5}
+.bc-link i{font-style:normal;font-size:11px;color:var(--ink-60);font-weight:700}
+.bc-link .ar{margin-left:auto;color:var(--orange);font-weight:900}
+.bc-note{margin-top:20px;font-size:11px;color:rgba(245,241,230,.5);position:relative;z-index:1}
+@media(max-width:820px){.bc-grid{grid-template-columns:1fr}}
+
+/* ================= NEWS ================= */
+.news-list{margin-top:40px;border-top:1.5px solid var(--ink)}
+.news-it{
+  display:flex;align-items:baseline;gap:24px;padding:20px 8px;
+  border-bottom:1.5px solid var(--line-d);text-decoration:none;color:var(--ink);
+  transition:background .25s,padding-left .25s var(--ease);
+}
+.news-it:hover{background:var(--card);padding-left:20px}
+.news-dt{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--orange);flex-shrink:0;min-width:112px}
+.news-tx{font-size:13.5px;font-weight:700}
+.news-nb{
+  font-family:'Space Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.14em;
+  background:var(--orange);color:#fff;border-radius:4px;padding:2px 9px;margin-left:12px;vertical-align:2px;
+}
+
+/* ================= FAQ ================= */
+.faq-list{margin-top:40px;max-width:760px}
+.fq{border:1.5px solid var(--ink);border-radius:12px;background:var(--card);margin-bottom:12px;overflow:hidden}
+.fq summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;
+  padding:19px 22px;font-weight:900;font-size:14px;
+}
+.fq summary::-webkit-details-marker{display:none}
+.fq .q{
+  font-family:'Space Mono',monospace;font-weight:700;font-size:12px;flex-shrink:0;
+  width:30px;height:30px;border:1.5px solid var(--ink);border-radius:7px;background:var(--orange-soft);
+  display:flex;align-items:center;justify-content:center;
+}
+.fq .x{margin-left:auto;font-weight:900;font-size:17px;color:var(--orange);transition:transform .3s var(--ease)}
+.fq[open] .x{transform:rotate(45deg)}
+.fq .a{padding:0 22px 20px 68px;font-size:13px;color:var(--ink-60);line-height:2.2}
+
+/* ================= CTA / FOOTER ================= */
+.cta{text-align:center;border-bottom:none!important}
+.cta .flag{
+  font-family:'Space Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.3em;
+  color:var(--orange);margin-bottom:18px;display:block;
+}
+.cta h2{
+  font-size:clamp(30px,5vw,54px);font-weight:900;line-height:1.6;letter-spacing:.05em;margin-bottom:18px;
+}
+.cta h2 .or{color:var(--orange)}
+.cta p{color:var(--ink-60);font-size:14px;margin-bottom:40px}
+footer{
+  border-top:1.5px solid var(--line-d);
+  padding:40px clamp(24px,5vw,72px);
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;
+}
+footer .f-logo img{height:54px;width:auto}
+.f-sns{display:flex;gap:10px}
+.f-sns a{
+  width:38px;height:38px;border:1.5px solid var(--ink);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:var(--card);transition:background .25s,transform .25s var(--ease);
+}
+.f-sns a:hover{background:var(--orange-soft);transform:rotate(-6deg)}
+.f-sns svg{width:15px;height:15px;fill:var(--ink)}
+.f-base{
+  width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  padding-top:20px;border-top:1px dashed var(--line-d);
+  font-size:10.5px;color:var(--ink-35);
+}
+.f-host{display:inline-flex;align-items:center;gap:12px}
+.f-host img{height:12px;width:auto;opacity:.7}
+
+/* mobile fixed cta */
+.fixed-cta{position:fixed;bottom:14px;left:14px;right:14px;z-index:90;display:none}
+.fixed-cta a{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--orange);color:#fff;font-weight:900;font-size:14px;
+  padding:16px;border-radius:12px;text-decoration:none;
+  box-shadow:0 4px 0 #B83A06,0 14px 34px rgba(244,80,12,.3);
+}
+@media(max-width:1000px){
+  .fixed-cta{display:block}
+  body{padding-bottom:78px}
+}
+</style>
+</head>
+<body>
+
+<!-- mobile topbar -->
+<div class="topbar">
+  <img class="lg" src="assets/logo.png" alt="イノベ フィールド キャンプ">
+  <a href="#members" class="tb-m">参加者の方へ</a>
+</div>
+
+<div class="shell">
+
+  <!-- ======= LEFT RAIL ======= -->
+  <aside class="rail">
+    <a href="#top" class="rail-logo"><img src="assets/logo.png" alt="イノベ フィールド キャンプ"></a>
+    <p class="rail-coord mono">FUKUSHIMA — HAMADORI<br>N 37°26′ / E 141°01′</p>
+    <nav class="rail-nav">
+      <ol>
+        <li><a href="#innove" data-sec="innove"><span class="no">01</span>福島イノベとは</a></li>
+        <li><a href="#programs" data-sec="programs"><span class="no">02</span>プログラム</a></li>
+        <li><a href="#flow" data-sec="flow"><span class="no">03</span>活動の流れ</a></li>
+        <li><a href="#archive" data-sec="archive"><span class="no">04</span>活動記録</a></li>
+        <li><a href="#field" data-sec="field"><span class="no">05</span>フィールド</a></li>
+        <li><a href="#output" data-sec="output"><span class="no">06</span>つくるもの</a></li>
+        <li><a href="#mentor" data-sec="mentor"><span class="no">07</span>メンター</a></li>
+        <li><a href="#news" data-sec="news"><span class="no">08</span>お知らせ</a></li>
+        <li><a href="#faq" data-sec="faq"><span class="no">09</span>よくある質問</a></li>
+      </ol>
+    </nav>
+    <a href="#members" class="rail-member">⛺ 参加者の方へ</a>
+    <div class="rail-host">
+      <span class="hl">HOSTED BY</span>
+      <a href="https://www.fipo.or.jp/" target="_blank" rel="noopener"><img src="assets/fipo-logo.svg" alt="福島イノベーション・コースト構想推進機構"></a>
+    </div>
+  </aside>
+
+  <!-- ======= RIGHT LOG ======= -->
+  <main class="log" id="top">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero">
+      <div class="topo">
+        <svg viewBox="0 0 900 760" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#212A20" stroke-opacity=".14" stroke-width="1.2">
+          <path d="M620 80 Q760 60 840 150 Q910 230 850 330 Q800 410 690 400 Q570 390 540 290 Q515 160 620 80Z"/>
+          <path d="M640 110 Q750 95 815 165 Q875 235 825 315 Q780 380 695 370 Q600 360 575 285 Q555 175 640 110Z"/>
+          <path d="M660 140 Q740 130 790 185 Q838 240 800 300 Q762 350 700 342 Q630 333 612 280 Q598 192 660 140Z"/>
+          <path d="M680 172 Q730 165 765 203 Q798 242 772 283 Q746 318 705 312 Q658 306 648 272 Q640 212 680 172Z"/>
+          <path d="M-40 560 Q80 480 220 540 Q360 600 320 700 Q280 790 140 770 Q0 750 -30 660 Q-50 600 -40 560Z"/>
+          <path d="M0 590 Q95 530 205 575 Q315 620 285 695 Q252 765 145 748 Q40 730 15 660 Q0 625 0 590Z"/>
+          <path d="M40 620 Q110 578 190 610 Q268 642 246 695 Q222 745 148 732 Q72 718 55 668 Q44 640 40 620Z"/>
+          <path d="M120 30 Q200 -10 280 40 Q350 85 320 160 Q290 230 200 215 Q110 200 95 120 Q88 65 120 30Z"/>
+          <path d="M145 60 Q205 30 265 68 Q318 102 295 158 Q272 210 205 198 Q138 187 128 128 Q123 88 145 60Z"/>
+          <!-- trail -->
+          <path d="M-20 470 Q160 430 300 470 Q470 520 600 440 Q740 360 920 410"
+            stroke="#F4500C" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 10" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <svg class="stamp" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="56" stroke="#F4500C" stroke-width="1.6"/>
+        <circle cx="60" cy="60" r="42" stroke="#F4500C" stroke-width="1"/>
+        <defs><path id="cir" d="M60,60 m-49,0 a49,49 0 1,1 98,0 a49,49 0 1,1 -98,0"/></defs>
+        <text><textPath href="#cir">INNOVE FIELD CAMP · FUKUSHIMA · EXPEDITION LOG · </textPath></text>
+        <path d="M60 44 L74 70 H46Z M60 54 L67 67 H53Z" stroke="#F4500C" stroke-width="1.6"/>
+      </svg>
+
+      <div class="hero-inner">
+        <a href="#news" class="hero-bulletin">
+          <span class="bl">BULLETIN</span>
+          <span class="tx">プログラムの最新情報はこちらに掲載します</span>
+          <span style="color:var(--orange);font-weight:900">→</span>
+        </a>
+        <p class="hero-coord">EXPEDITION LOG — № 001 ／ FIELD : FUKUSHIMA HAMADORI</p>
+        <h1>
+          <span class="row"><span>学校の外で、</span></span>
+          <span class="row"><span><span class="or">未来</span>を見つける。</span></span>
+        </h1>
+        <p class="hero-lead">イノベ地域の企業・人・地域を取材し、高校生の視点で、動画・SNS・デザイン・提案にまとめるフィールド型クリエイティブプログラム。</p>
+        <div class="hero-act">
+          <a href="#members" class="bt bt-or">⛺ 参加者の方へ</a>
+          <a href="#archive" class="bt bt-pl">活動記録を見る →</a>
+        </div>
+        <div class="spec">
+          <div class="spec-row"><span class="spec-k">FOR</span><span class="spec-v">福島県内の高校生</span></div>
+          <div class="spec-row"><span class="spec-k">TERM</span><span class="spec-v">調整中</span></div>
+          <div class="spec-row"><span class="spec-k">FIELD</span><span class="spec-v">福島イノベーション・コースト構想エリア（浜通り等15市町村）</span></div>
+        </div>
+      </div>
+      <div class="h-ticker">
+        <div class="trk">
+          <span>FIND <i>▲</i> THINK <i>▲</i> CREATE <i>▲</i> DELIVER <i>—</i> 見つける・考える・つくる・届ける <i>—</i></span>
+          <span>FIND <i>▲</i> THINK <i>▲</i> CREATE <i>▲</i> DELIVER <i>—</i> 見つける・考える・つくる・届ける <i>—</i></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STATEMENT ===== -->
+    <section class="sec statement">
+      <div class="sec-inner rv">
+        <p class="big">答えは教室じゃなく、<br><span class="or">浜通り</span>にある。</p>
+        <p class="note">ロボット、ドローン、エネルギー、農林水産業、まちづくり、起業——。イノベ地域には、これからの福島をつくる現場があります。現地でしか聞けない話、会ってみないと分からない仕事。高校生だからこそ見つけられる視点を、自分たちの言葉で記録していくプログラムです。</p>
+        <div class="st-tags">
+          <span><b>01</b> 知る</span><span><b>02</b> 出会う</span><span><b>03</b> 考える</span><span><b>04</b> つくる</span><span><b>05</b> 届ける</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 01 ABOUT INNOVE ===== -->
+    <section class="sec" id="innove">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 01</span><span class="date mono">ABOUT</span><span class="ln"></span></div>
+        <h2 class="h2 rv">そもそも、<span class="ul">福島イノベ</span>って？</h2>
+        <p class="p-lead rv">「福島イノベーション・コースト構想」は、東日本大震災及び原子力災害によって失われた浜通り地域等の産業を回復するための国家プロジェクト。教科書にはまだ載っていない「未来の現場」が、家から少し足を伸ばした場所にあります。</p>
+        <div class="innove-spec rv rv-d1">
+          <div class="isp-row">
+            <div class="isp-k"><span class="mono-l">FIELDS</span><span class="v">6<small> 分野</small></span></div>
+            <div class="isp-d">
+              廃炉／ロボット・ドローン／エネルギー・環境・リサイクル／農林水産業／医療関連／航空宇宙
+              <div class="isp-dots">
+                <i style="background:#4793C9"></i><i style="background:#FF6D00"></i><i style="background:#7FBD4F"></i>
+                <i style="background:#E8005E"></i><i style="background:#8C4296"></i><i style="background:#6CB2BB"></i>
+              </div>
+            </div>
+          </div>
+          <div class="isp-row">
+            <div class="isp-k"><span class="mono-l">AREA</span><span class="v">15<small> 市町村</small></span></div>
+            <div class="isp-d">浜通り地域等の15市町村がプロジェクトの対象エリア</div>
+          </div>
+          <div class="isp-row">
+            <div class="isp-k"><span class="mono-l">LEVEL</span><span class="v" style="font-size:17px">世界基準</span></div>
+            <div class="isp-d">福島ロボットテストフィールドをはじめ、世界に誇る研究・実証拠点が集積。挑戦する企業・起業家が集まり続けています</div>
+          </div>
+        </div>
+        <div class="innove-foot rv rv-d2">
+          <span class="innove-host">
+            <span class="hl">HOSTED BY</span>
+            <a href="https://www.fipo.or.jp/" target="_blank" rel="noopener"><img src="assets/fipo-logo.svg" alt="福島イノベーション・コースト構想推進機構"></a>
+          </span>
+          <a href="https://www.fipo.or.jp/" target="_blank" rel="noopener" class="bt bt-pl" style="padding:12px 26px;font-size:13px">公式サイト ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 02 PROGRAMS ===== -->
+    <section class="sec" id="programs">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 02</span><span class="date mono">PROGRAM</span><span class="ln"></span></div>
+        <h2 class="h2 rv">選べる、<span class="or">２つのルート</span>。</h2>
+        <p class="p-lead rv">どちらのルートも、ゴールは同じ。「自分の言葉で、地域の未来を語れるようになること」。</p>
+        <div class="route-grid">
+          <div class="route r-a rv rv-d1">
+            <div class="route-head">
+              <span class="rt">ROUTE A — MEDIA</span>
+              <span class="dif"><i class="on"></i><i class="on"></i><i></i></span>
+            </div>
+            <div class="route-body">
+              <h3>広報コンテンツ制作プログラム</h3>
+              <p class="cp">見つけた魅力を、伝わるカタチに。</p>
+              <p class="d">現地取材やインタビューを通じて、イノベ地域の企業・人・仕事・未来を取材し、動画、SNS投稿、ポスター、記事などの広報コンテンツを制作します。</p>
+              <ul class="route-list">
+                <li>動画制作</li><li>写真撮影</li><li>インタビュー</li>
+                <li>SNS投稿</li><li>ポスター制作</li><li>記事制作</li>
+              </ul>
+            </div>
+          </div>
+          <div class="route r-b rv rv-d2">
+            <div class="route-head">
+              <span class="rt">ROUTE B — SOLUTION</span>
+              <span class="dif"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+            </div>
+            <div class="route-body">
+              <h3>課題解決力育成プログラム</h3>
+              <p class="cp">地域のリアルな課題に、高校生の視点で挑む。</p>
+              <p class="d">浜通り地域の課題や可能性を学び、地域で活動する人たちの声を聞きながら、課題を整理し、解決アイデアを提案します。</p>
+              <ul class="route-list">
+                <li>課題発見</li><li>アイデアづくり</li><li>企画書作成</li>
+                <li>チーム討議</li><li>メンター伴走</li><li>成果発表</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 03 FLOW ===== -->
+    <section class="sec" id="flow">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 03</span><span class="date mono">FLOW</span><span class="ln"></span></div>
+        <h2 class="h2 rv">活動の流れ — <span class="or">全6ウェイポイント</span></h2>
+        <div class="trail">
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 01 — KICK OFF</span>
+            <h3>キックオフ</h3>
+            <p>イノベ構想やプログラムの目的を学び、チームごとに活動テーマを設定します。</p>
+            <span class="dist">▲ START POINT</span>
+          </div>
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 02 — FIELD WORK</span>
+            <h3>現地フィールドワーク</h3>
+            <p>浜通り地域を訪問し、企業・地域事業者・地域で活動する人を取材します。</p>
+            <span class="dist">▲ HAMADORI AREA</span>
+          </div>
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 03 — CREATION</span>
+            <h3>企画・制作ワーク</h3>
+            <p>取材内容をもとに、動画・記事・ポスター・課題解決提案を制作します。</p>
+            <span class="dist">▲ TEAM WORK</span>
+          </div>
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 04 — REVIEW</span>
+            <h3>中間レビュー</h3>
+            <p>メンターや関係者からフィードバックを受け、内容をブラッシュアップします。</p>
+            <span class="dist">▲ CHECK POINT</span>
+          </div>
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 05 — PRESENTATION</span>
+            <h3>成果発表</h3>
+            <p>制作物や提案内容を発表し、WebやSNS等で成果を発信します。</p>
+            <span class="dist">▲ SUMMIT</span>
+          </div>
+          <div class="wp rv">
+            <span class="wp-mark"></span>
+            <span class="wp-no">WP 06 — ARCHIVE</span>
+            <h3>成果公開・アーカイブ</h3>
+            <p>LPやWEBで成果を広く発信し、活動の軌跡を未来へ残します。</p>
+            <span class="dist">▲ GOAL — LOG SAVED</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 04 ARCHIVE ===== -->
+    <section class="sec" id="archive" style="background:var(--paper-2)">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 04</span><span class="date mono">ARCHIVE</span><span class="ln"></span></div>
+        <h2 class="h2 rv">仲間とつくる、かけがえのない<span class="ul">記録</span>。</h2>
+        <p class="p-lead rv">活動の様子や気づき、インタビュー、制作物などを記録として残します。あとから見返すことで、自分たちの成長や学びを実感できます。</p>
+        <div class="log-list rv rv-d1">
+          <a href="#" class="log-entry">
+            <span class="log-id">LOG_001</span>
+            <span class="log-tt"><h3>キックオフレポート</h3><span class="tg">#キックオフ #チームビルド</span></span>
+            <span class="log-st">COMING SOON</span>
+          </a>
+          <a href="#" class="log-entry">
+            <span class="log-id">LOG_002</span>
+            <span class="log-tt"><h3>現地でインタビュー</h3><span class="tg">#フィールドワーク #取材</span></span>
+            <span class="log-st">COMING SOON</span>
+          </a>
+          <a href="#" class="log-entry">
+            <span class="log-id">LOG_003</span>
+            <span class="log-tt"><h3>動画制作ワークショップ</h3><span class="tg">#制作 #動画編集</span></span>
+            <span class="log-st">COMING SOON</span>
+          </a>
+          <a href="#" class="log-entry">
+            <span class="log-id">LOG_004</span>
+            <span class="log-tt"><h3>中間レビューを実施</h3><span class="tg">#レビュー #フィードバック</span></span>
+            <span class="log-st">COMING SOON</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 05 FIELD ===== -->
+    <section class="sec" id="field">
+      <div class="sec-inner" style="max-width:1000px">
+        <div class="lh rv"><span class="file mono">FILE 05</span><span class="date mono">FIELD MAP</span><span class="ln"></span></div>
+        <div class="field-wrap">
+          <div class="rv">
+            <h2 class="h2">フィールドは、<span class="or">浜通り</span>。</h2>
+            <p class="p-lead">ロボット、ドローン、エネルギー、農林水産業、まちづくり、起業。イノベ地域には、これからの福島をつくる現場があります。高校生だからこそ見つけられる視点を、自分たちの言葉で記録していきます。</p>
+            <div class="field-tags">
+              <span>🤖 ロボット</span><span>🛸 ドローン</span><span>⚡ エネルギー</span>
+              <span>🌾 農林水産業</span><span>🏘️ まちづくり</span><span>🚀 起業</span>
+            </div>
+          </div>
+          <div class="fmap rv rv-d2">
+            <svg viewBox="0 0 480 500" preserveAspectRatio="xMidYMid slice">
+              <!-- contours -->
+              <g fill="none" stroke="#212A20" stroke-opacity=".12" stroke-width="1.1">
+                <path d="M60 90 Q130 40 200 85 Q260 125 235 195 Q210 260 130 245 Q50 230 42 160 Q38 115 60 90Z"/>
+                <path d="M80 110 Q132 72 185 105 Q232 135 213 187 Q194 235 133 224 Q72 213 65 160 Q62 128 80 110Z"/>
+                <path d="M40 330 Q110 280 185 320 Q255 360 230 425 Q205 485 115 470 Q30 455 25 390 Q22 352 40 330Z"/>
+                <path d="M62 348 Q115 312 172 342 Q224 370 205 418 Q186 462 120 451 Q56 440 50 392 Q47 364 62 348Z"/>
+              </g>
+              <!-- sea -->
+              <rect x="310" y="0" width="170" height="500" fill="#7FB6C2" opacity=".18"/>
+              <path d="M325 0 Q340 70 332 130 Q325 200 337 280 Q347 360 335 430 Q330 468 334 500"
+                fill="none" stroke="#7FB6C2" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+              <!-- trail -->
+              <path d="M120 60 Q180 160 150 250 Q125 330 190 420"
+                fill="none" stroke="#F4500C" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round" opacity=".7"/>
+              <g stroke="#7FB6C2" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6">
+                <path d="M385 95 q9 -7 18 0 q9 -7 18 0"/>
+                <path d="M400 240 q9 -7 18 0 q9 -7 18 0"/>
+                <path d="M380 390 q9 -7 18 0 q9 -7 18 0"/>
+              </g>
+              <text x="388" y="478" font-family="Space Mono" font-size="10" letter-spacing="4" fill="#212A20" opacity=".4">PACIFIC</text>
+              <!-- compass -->
+              <g transform="translate(56,442)" stroke="#212A20" fill="none" stroke-width="1.4" opacity=".6">
+                <circle r="17"/>
+                <path d="M0 -11 L4 5 L0 2 L-4 5Z" fill="#F4500C" stroke="none"/>
+              </g>
+            </svg>
+            <span class="fpin" style="top:5%;left:40%"><span class="d"></span>相馬エリア</span>
+            <span class="fpin" style="top:19%;left:50%"><span class="d"></span>南相馬エリア</span>
+            <span class="fpin" style="top:36%;left:42%"><span class="d"></span>双葉エリア</span>
+            <span class="fpin" style="top:52%;left:52%"><span class="d"></span>大熊・富岡エリア</span>
+            <span class="fpin" style="top:68%;left:38%"><span class="d"></span>川内・楢葉エリア</span>
+            <span class="fpin" style="top:84%;left:45%"><span class="d"></span>広野・いわきエリア</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 06 OUTPUT ===== -->
+    <section class="sec" id="output">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 06</span><span class="date mono">OUTPUT</span><span class="ln"></span></div>
+        <h2 class="h2 rv">つくった成果は、<span class="ul">社会に届ける</span>。</h2>
+        <p class="p-lead rv">高校生の視点で見つけた地域の魅力や課題を、発表会や、WEB・SNSを通じて多くの人に届けます。</p>
+        <div class="pack rv rv-d1">
+          <div class="pack-head"><span class="t">OUTPUT LIST</span><span class="n">6 ITEMS</span></div>
+          <div class="pack-grid">
+            <div class="pk"><span class="cb">✓</span><span><b>ショート動画</b><i>MP4 / VERTICAL</i></span></div>
+            <div class="pk"><span class="cb">✓</span><span><b>インタビュー記事</b><i>WEB ARTICLE</i></span></div>
+            <div class="pk"><span class="cb">✓</span><span><b>SNS投稿</b><i>INSTAGRAM etc.</i></span></div>
+            <div class="pk"><span class="cb">✓</span><span><b>ポスター・チラシ</b><i>GRAPHIC</i></span></div>
+            <div class="pk"><span class="cb">✓</span><span><b>課題解決アイデア</b><i>PROPOSAL</i></span></div>
+            <div class="pk"><span class="cb">✓</span><span><b>発表資料・提案書</b><i>PRESENTATION</i></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 07 MENTOR ===== -->
+    <section class="sec" id="mentor" style="background:var(--paper-2)">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 07</span><span class="date mono">GUIDES</span><span class="ln"></span></div>
+        <h2 class="h2 rv">プロと一緒に、<span class="or">考えて、つくる</span>。</h2>
+        <p class="p-lead rv">地域や事業づくりに詳しいメンター、動画・デザイン・広報の専門スタッフが、高校生の活動をサポートします。</p>
+        <div class="guide-grid">
+          <div class="gd rv rv-d1">
+            <span class="gid">GUIDE 01</span>
+            <span class="role">LOCAL</span>
+            <h3>地域伴走メンター</h3>
+            <p>浜通りで活動する起業家・地域プレイヤーが、課題発見から提案まで伴走します。</p>
+          </div>
+          <div class="gd rv rv-d2">
+            <span class="gid">GUIDE 02</span>
+            <span class="role">CREATION</span>
+            <h3>制作メンター</h3>
+            <p>映像・写真・デザインのプロクリエイターが、制作の基礎から表現まで指導します。</p>
+          </div>
+          <div class="gd rv rv-d3">
+            <span class="gid">GUIDE 03</span>
+            <span class="role">PUBLICITY</span>
+            <h3>広報メンター</h3>
+            <p>広告・SNS運用の専門スタッフが、「届く発信」のつくり方をサポートします。</p>
+          </div>
+          <div class="gd rv rv-d4">
+            <span class="gid">GUIDE 04</span>
+            <span class="role">SOLUTION</span>
+            <h3>課題解決メンター</h3>
+            <p>課題整理や企画立案の専門家が、アイデアを「提案」に磨き上げる過程をサポートします。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MEMBERS ===== -->
+    <section class="sec" id="members">
+      <div class="sec-inner" style="max-width:1000px">
+        <div class="basecamp rv">
+          <div class="bc-grid">
+            <div>
+              <span class="bc-k">⛺ BASE CAMP — FOR MEMBERS</span>
+              <h2>参加者の方へ</h2>
+              <p class="d">このサイトは、参加する高校生のみなさんとの連絡ツールも兼ねています。活動スケジュールの確認、資料の受け取り、事務局への連絡はこちらから。</p>
+            </div>
+            <div class="bc-links">
+              <a href="#" class="bc-link">
+                <span class="bc-ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg></span>
+                <span><b>活動スケジュール</b><i>日程・集合場所の確認</i></span>
+                <span class="ar">→</span>
+              </a>
+              <a href="#" class="bc-link">
+                <span class="bc-ic"><svg viewBox="0 0 24 24"><path d="M13 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V9z"/><path d="M13 3v6h6M9.5 14h5M9.5 17h5"/></svg></span>
+                <span><b>配布資料・テンプレート</b><i>ワークシート等のダウンロード</i></span>
+                <span class="ar">→</span>
+              </a>
+              <a href="#" class="bc-link">
+                <span class="bc-ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-2.9-.38-4.1-1.05L3 20l1.1-5.2A8.5 8.5 0 1121 11.5z"/></svg></span>
+                <span><b>事務局への連絡</b><i>質問・欠席連絡・相談はこちら</i></span>
+                <span class="ar">→</span>
+              </a>
+            </div>
+          </div>
+          <p class="bc-note">※ 参加者専用ページのURL・アクセス方法は、キックオフ時にご案内します。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 08 NEWS ===== -->
+    <section class="sec" id="news">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 08</span><span class="date mono">BULLETIN</span><span class="ln"></span></div>
+        <h2 class="h2 rv">お知らせ</h2>
+        <div class="news-list rv rv-d1">
+          <a href="#" class="news-it">
+            <span class="news-dt">COMING SOON</span>
+            <span class="news-tx">プログラムの最新情報はこちらに掲載します<span class="news-nb">NEW</span></span>
+          </a>
+          <a href="#" class="news-it">
+            <span class="news-dt">—</span>
+            <span class="news-tx">キックオフのお知らせ（予定）</span>
+          </a>
+          <a href="#" class="news-it">
+            <span class="news-dt">—</span>
+            <span class="news-tx">フィールドワークの活動記録を公開（予定）</span>
+          </a>
+          <a href="#" class="news-it">
+            <span class="news-dt">—</span>
+            <span class="news-tx">成果発表会のご案内（予定）</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 09 FAQ ===== -->
+    <section class="sec" id="faq" style="background:var(--paper-2)">
+      <div class="sec-inner">
+        <div class="lh rv"><span class="file mono">FILE 09</span><span class="date mono">Q&amp;A</span><span class="ln"></span></div>
+        <h2 class="h2 rv">よくある質問</h2>
+        <div class="faq-list rv rv-d1">
+          <details class="fq">
+            <summary><span class="q">Q1</span>動画やデザインの経験がなくても参加できますか？<span class="x">＋</span></summary>
+            <div class="a">参加できます。専門スタッフが基礎からサポートします。</div>
+          </details>
+          <details class="fq">
+            <summary><span class="q">Q2</span>友達と一緒に活動できますか？<span class="x">＋</span></summary>
+            <div class="a">チーム編成や活動内容に応じて調整します。</div>
+          </details>
+          <details class="fq">
+            <summary><span class="q">Q3</span>現地活動の交通手段はどうなりますか？<span class="x">＋</span></summary>
+            <div class="a">事務局側で調整予定です。詳細は参加決定後にご案内します。</div>
+          </details>
+          <details class="fq">
+            <summary><span class="q">Q4</span>成果物はどこで公開されますか？<span class="x">＋</span></summary>
+            <div class="a">Web、SNS、成果発表会等で公開予定です。</div>
+          </details>
+          <details class="fq">
+            <summary><span class="q">Q5</span>活動記録は後から見ることができますか？<span class="x">＋</span></summary>
+            <div class="a">活動レポートや成果アーカイブとして掲載予定です。</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="sec cta">
+      <div class="sec-inner rv" style="margin:0 auto">
+        <span class="flag">— NEXT EXPEDITION —</span>
+        <h2>未来は、<span class="or">教室の外</span>にある。</h2>
+        <p>イノベ フィールド キャンプの活動の軌跡を、これから記録していきます。</p>
+        <a href="#archive" class="bt bt-or" style="font-size:15px;padding:18px 42px">活動記録を見る →</a>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+      <div class="f-logo"><img src="assets/logo.png" alt="イノベ フィールド キャンプ"></div>
+      <div class="f-sns">
+        <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.6 0 4.8.07 3.25.15 4.77 1.7 4.92 4.92.06 1.27.07 1.65.07 4.81 0 3.17-.01 3.54-.07 4.81-.15 3.22-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.81.07-3.16 0-3.54-.01-4.8-.07-3.27-.15-4.78-1.7-4.93-4.93-.06-1.26-.07-1.64-.07-4.8 0-3.16.01-3.54.07-4.81C2.42 3.97 3.93 2.42 7.2 2.27 8.45 2.21 8.83 2.2 12 2.2zm0 3.7a6.1 6.1 0 100 12.2 6.1 6.1 0 000-12.2zm0 10.05a3.95 3.95 0 110-7.9 3.95 3.95 0 010 7.9zm6.34-11.7a1.42 1.42 0 100 2.85 1.42 1.42 0 000-2.85z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.9 2H22l-7.03 8.04L23.2 22h-6.46l-5.07-6.62L5.87 22H2.74l7.52-8.6L1.6 2h6.63l4.58 6.05L18.9 2zm-1.13 18.13h1.72L6.34 3.74H4.5l13.27 16.4z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.5 7.2a3.02 3.02 0 00-2.12-2.14C19.5 4.55 12 4.55 12 4.55s-7.5 0-9.38.51A3.02 3.02 0 00.5 7.2 31.6 31.6 0 000 12c0 1.62.17 3.23.5 4.8a3.02 3.02 0 002.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 002.12-2.14c.33-1.57.5-3.18.5-4.8a31.6 31.6 0 00-.5-4.8zM9.6 15.6V8.4l6.27 3.6L9.6 15.6z"/></svg></a>
+      </div>
+      <div class="f-base">
+        <span class="f-host"><span class="mono" style="font-size:8px;letter-spacing:.22em">HOSTED BY</span><a href="https://www.fipo.or.jp/" target="_blank" rel="noopener"><img src="assets/fipo-logo.svg" alt="福島イノベーション・コースト構想推進機構"></a></span>
+        <span>地域若年層によるイノベ構想理解促進に向けた広報コンテンツ制作・課題解決力育成支援業務　© INNOVE FIELD CAMP</span>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<div class="fixed-cta"><a href="#members">⛺ 参加者の方へ</a></div>
+
+<script>
+// reveal
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+},{threshold:.1,rootMargin:"0px 0px -5% 0px"});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// active nav highlight
+const navMap = {};
+document.querySelectorAll('.rail-nav a').forEach(a=>{ navMap[a.dataset.sec]=a; });
+const secIo = new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.rail-nav a').forEach(a=>a.classList.remove('act'));
+      const a = navMap[e.target.id];
+      if(a) a.classList.add('act');
+    }
+  });
+},{rootMargin:"-30% 0px -60% 0px"});
+['innove','programs','flow','archive','field','output','mentor','news','faq'].forEach(id=>{
+  const el=document.getElementById(id); if(el) secIo.observe(el);
+});
+</script>
+</body>
+</html>
